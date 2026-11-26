@@ -1,6 +1,23 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { seo, siteUrl } from "./lib/seo";
+
+/**
+ * A tipografia da marca não estava a ser carregada.
+ *
+ * O `tailwind.config.js` declara ['Avenir Next', 'Inter', 'system-ui'] e nada
+ * neste ficheiro trazia nenhuma das duas. Num Mac via-se Avenir Next, porque
+ * está instalada no sistema; em Windows e Android caía em system-ui e a marca
+ * mudava de cara conforme o aparelho de quem a via — sem erro nenhum à vista.
+ * A Avenir Next continua à frente na pilha para quem a tem; isto só fecha o
+ * buraco de quem não a tem.
+ */
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter"
+});
 
 const ogImage = `${siteUrl}/og-image.png`;
 
@@ -65,7 +82,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className="scroll-smooth">
+    <html lang="pt-BR" className={`scroll-smooth ${inter.variable}`}>
       <body className="font-sans text-brand-ink antialiased">
         {children}
       </body>

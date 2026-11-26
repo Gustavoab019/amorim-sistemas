@@ -7,7 +7,9 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          blue: "#B8945D",
+          // `blue` foi removido: tinha o mesmo hex do `gold` desde o rebrand,
+          // por isso `brand-blue` pintava dourado. Não estava em uso em lado
+          // nenhum — ficava à espera de enganar quem o lesse pelo nome.
           gold: "#B8945D",
           bronze: "#8E6E3E",
           ink: "#18212A",
@@ -18,7 +20,7 @@ module.exports = {
         }
       },
       fontFamily: {
-        sans: ['Avenir Next', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Avenir Next', 'var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         'xs': ['0.75rem', { lineHeight: '1rem', letterSpacing: '0' }],

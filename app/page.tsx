@@ -6,6 +6,11 @@ import { CatalogSection } from "./components/CatalogSection";
 import Footer from "./components/Footer";
 import { StickyDiagnosticCta } from "./components/StickyDiagnosticCta";
 import { faqs, homeJsonLd, serializeJsonLd } from "./lib/seo";
+import {
+  diagnosticQuestions,
+  diagnosticTiers,
+  formatCurrency
+} from "./lib/diagnostic";
 
 const CASES = [
   {
@@ -63,12 +68,15 @@ const METHOD = [
   "Medição de demanda e melhoria contínua"
 ];
 
-const FLOW_NODES = [
-  ["Demanda", "WhatsApp, formulário, anúncio ou indicação"],
-  ["Triagem", "Perguntas certas, prioridade e tipo de sistema"],
-  ["Sistema", "Painel, automação, pagamento ou plataforma"],
-  ["Decisão", "Faixa, prazo, escopo e próxima conversa"]
-];
+/**
+ * Os números do topo saem de onde a verdade mora, não da mão de quem escreve a
+ * página: o número de perguntas vem do próprio diagnóstico e a faixa vem das
+ * faixas de preço. Acrescentar uma pergunta ou mudar um preço actualiza o topo
+ * sozinho — um número escrito à mão envelhece em silêncio e ninguém dá por isso.
+ */
+const QUESTION_COUNT = diagnosticQuestions.length;
+const PRICE_FLOOR = Math.min(...diagnosticTiers.map((tier) => tier.priceFrom));
+const PRICE_CEILING = Math.max(...diagnosticTiers.map((tier) => tier.priceTo));
 
 /**
  * Revalidação de 15 min.
@@ -94,19 +102,8 @@ export default function Home() {
         />
         <section className="relative overflow-hidden bg-[#F8F4EC] px-6 pb-16 pt-16">
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(184,148,93,0.12)_1px,transparent_1px),linear-gradient(180deg,rgba(184,148,93,0.10)_1px,transparent_1px)] bg-[size:72px_72px] opacity-35" />
-          <div className="absolute left-0 top-0 hidden h-full w-[42%] bg-[#FBFAF7] lg:block" />
-          <div className="absolute right-0 top-0 hidden h-full w-[58%] bg-brand-ink lg:block" />
-          <div className="absolute right-1/4 top-1/2 h-[34rem] w-[34rem] -translate-y-1/2 rounded-full bg-brand-gold/20 blur-3xl" />
-          <Image
-            src="/complexidade-simples-logo.png"
-            alt=""
-            width={375}
-            height={139}
-            priority
-            className="pointer-events-none absolute right-[7%] top-[12%] hidden h-auto w-[20rem] opacity-55 lg:block"
-          />
 
-          <div className="relative mx-auto grid min-h-[calc(100vh-72px)] max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div className="relative mx-auto max-w-4xl">
             <div className="border border-brand-gold/20 bg-[#FBFAF7]/92 p-7 shadow-[0_24px_80px_rgba(24,33,42,0.10)] backdrop-blur sm:p-10 lg:py-12">
               <Image
                 src="/complexidade-simples-logo.png"
@@ -148,15 +145,18 @@ export default function Home() {
                 investimento e prazo.
               </p>
 
-              <div className="mt-10 grid max-w-xl grid-cols-3 gap-px overflow-hidden border border-brand-gold/20 bg-brand-gold/20">
+              <div className="mt-10 grid max-w-2xl grid-cols-1 gap-px overflow-hidden border border-brand-gold/20 bg-brand-gold/20 sm:grid-cols-3">
                 {[
-                  ["3", "casos vivos"],
-                  ["4", "faixas claras"],
-                  ["2 min", "diagnóstico"]
+                  [`${QUESTION_COUNT} perguntas`, "e sabes a faixa e o prazo"],
+                  [
+                    `${formatCurrency(PRICE_FLOOR)} a ${formatCurrency(PRICE_CEILING)}`,
+                    "a faixa, dita antes de falarmos"
+                  ],
+                  [`${CASES.length} sistemas`, "a correr hoje — e abrem"]
                 ].map(([value, label]) => (
                   <div key={label} className="bg-white/70 px-4 py-4">
-                    <p className="text-2xl font-semibold text-brand-ink">{value}</p>
-                    <p className="mt-1 text-xs uppercase text-brand-ink/50">{label}</p>
+                    <p className="text-lg font-semibold text-brand-ink sm:text-xl">{value}</p>
+                    <p className="mt-1 text-xs uppercase leading-5 text-brand-ink/50">{label}</p>
                   </div>
                 ))}
               </div>
@@ -189,65 +189,6 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="relative py-8 lg:py-16">
-              <div className="absolute -left-8 top-24 h-32 w-32 border border-brand-gold/25 bg-white/10" />
-              <div className="absolute -right-4 bottom-20 h-28 w-44 bg-brand-sage/20" />
-
-              <div className="relative border border-white/15 bg-white/10 p-3 shadow-[0_30px_90px_rgba(0,0,0,0.26)] backdrop-blur">
-                <div className="border border-brand-gold/18 bg-[#FBFAF7]">
-                  <div className="grid border-b border-brand-gold/18 md:grid-cols-[1fr_16rem]">
-                    <div className="p-6 sm:p-8">
-                      <p className="text-xs font-semibold uppercase text-brand-bronze">
-                        Diagnóstico operacional
-                      </p>
-                      <h2 className="mt-4 text-3xl font-semibold leading-tight text-brand-ink">
-                        De demanda solta para proposta com contexto.
-                      </h2>
-                    </div>
-                    <div className="border-t border-brand-gold/18 bg-brand-ink p-6 text-white md:border-l md:border-t-0">
-                      <p className="text-xs uppercase text-brand-gold">Resultado provável</p>
-                      <p className="mt-3 text-2xl font-semibold">Sistema operacional</p>
-                      <p className="mt-2 text-sm text-slate-400">Proposta após diagnóstico</p>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-px bg-brand-gold/18 md:grid-cols-4">
-                    {FLOW_NODES.map(([title, body]) => (
-                      <div key={title} className="bg-white p-5">
-                        <p className="text-sm font-semibold text-brand-ink">{title}</p>
-                        <p className="mt-3 text-xs leading-6 text-brand-ink/58">{body}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="grid border-t border-brand-gold/18 lg:grid-cols-[1fr_18rem]">
-                    <div className="p-6 sm:p-8">
-                      <div className="space-y-4">
-                        {[
-                          ["Problema", "Pedidos e orçamentos espalhados"],
-                          ["Origem", "WhatsApp, planilha e indicação"],
-                          ["Entrega", "Painel, status e automações"]
-                        ].map(([label, value]) => (
-                          <div key={label} className="grid grid-cols-[7rem_1fr] border-b border-brand-gold/15 pb-4 last:border-0 last:pb-0">
-                            <span className="text-xs uppercase text-brand-bronze">{label}</span>
-                            <strong className="text-sm font-semibold text-brand-ink">{value}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="border-t border-brand-gold/18 bg-brand-paper/55 p-6 lg:border-l lg:border-t-0">
-                      <p className="text-xs font-semibold uppercase text-brand-bronze">
-                        Mensagem pronta
-                      </p>
-                      <p className="mt-4 text-sm leading-7 text-brand-ink/68">
-                        “Fiz o diagnóstico. Meu resultado foi Sistema
-                        operacional. Quero entender o próximo passo.”
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
